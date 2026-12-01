@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="js is-intro" data-screen="hero" data-opened="hero" data-theme="studio">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gowtham Vanapalli — AI &amp; Systems Architect</title>
+  <meta name="description"
+    content="Gowtham Vanapalli — Full-Stack & Sovereign Voice AI Architect. Websites, intelligent interfaces, and autonomous voice agents that make complex AI human.">
+  <meta property="og:title" content="Gowtham Vanapalli — AI &amp; Systems Architect">
+  <meta property="og:description"
+    content="Full-Stack & Sovereign Voice AI Architect. Autonomous voice systems, LLM orchestration, and resilient architectures.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/gowtham-hero-orig.jpeg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Preload Fonts -->
+  <link rel="preload" href="fonts/tt-norms-pro-450.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tt-norms-pro-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tt-norms-pro-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/zt-neue-ralewe-600.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Preload 3D Stage Textures -->
+  <link rel="preload" href="assets/gowtham-hero-orig.jpeg" as="image" crossorigin="anonymous">
+  <link rel="preload" href="assets/gowtham-hero-depth.webp" as="image" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- 24-Language Black Canvas Intro Curtain -->
+  <div class="intro-curtain" id="intro-curtain" aria-label="Intro greeting sequence">
+    <div class="intro-curtain__center">
+      <div class="intro-curtain__word-row">
+        <span class="intro-curtain__dot" aria-hidden="true"></span>
+        <span class="intro-curtain__word" id="intro-greeting">నమస్తే</span>
+      </div>
+      <div class="intro-curtain__meta">
+        <span class="intro-curtain__lang" id="intro-lang">Telugu</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automated Black-Screen Text Story Curtain -->
+  <div class="story-curtain" id="story-curtain" aria-label="Career story sequence">
+    <div class="story-curtain__inner">
+      <div class="story-curtain__chapter" id="story-chapter">MY STORY</div>
+      <p class="story-curtain__line" id="story-line" aria-live="polite"></p>
+      <p class="story-curtain__sub" id="story-sub"></p>
+      <div class="story-curtain__progress"><span id="story-bar"></span></div>
+    </div>
+  </div>
+
+  <!-- Interactive 3D WebGL Depth & Blue-Noise Grain Stage (Hero + About) -->
+  <div class="stage" id="webgl-stage" aria-hidden="true"></div>
+  <div class="veil" id="stage-veil" aria-hidden="true"></div>
+  <div class="vignette-frame" aria-hidden="true"></div>
+
+  <!-- Optional AI Video Transition Layer (Google Veo hero-about / about-hero MP4) -->
+  <video class="film" data-film="hero-about" muted playsinline preload="none" src="assets/film/hero-about.mp4"
+    aria-hidden="true"></video>
+  <video class="film" data-film="about-hero" muted playsinline preload="none" src="assets/film/about-hero.mp4"
+    aria-hidden="true"></video>
+
+  <!-- Intro Preloader Word Morph -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <p class="preloader__title film-title">
+      <span data-goo="">Gowtham</span>
+      <span data-goo="">Vanapalli</span>
+    </p>
+  </div>
+
+  <!-- Global Fixed Header -->
+  <header class="header">
+    <a href="#hero" class="logo" data-go="hero" aria-label="Gowtham Vanapalli — home">
+      <span data-goo="">Gowtham</span>
+      <span data-goo="">Vanapalli</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#portfolio" class="nav__link" data-go="portfolio" data-scan="">
+        Portfolio<span class="nav__comma">,</span>
+      </a>
+      <a href="#about" class="nav__link" data-go="about" data-scan="">
+        About<span class="nav__comma">,</span>
+      </a>
+      <a href="#contacts" class="nav__link" data-go="contacts" data-scan="">
+        Contacts
+      </a>
+      <div class="theme-switch" id="theme-switch" role="group" aria-label="Portfolio theme">
+        <button type="button" class="theme-switch__btn is-active" data-theme-set="studio" aria-pressed="true"
+          title="Studio Editorial theme">Studio</button>
+        <button type="button" class="theme-switch__btn" data-theme-set="dark" aria-pressed="false"
+          title="Charcoal Dark theme">Dark</button>
+        <button type="button" class="theme-switch__btn" data-theme-set="blueprint" aria-pressed="false"
+          title="Architectural Blueprint theme">Blueprint</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="hero" aria-label="Intro">
+      <h1 class="hero__title film-title" id="hero-title">
+        <span class="hero__lead">
+          <span class="hero__word" id="hero-w1" data-goo="">Voice</span>
+          <span class="hero__amp" id="hero-amp" data-goo="">&amp;</span>
+          <span class="hero__word" id="hero-w2" data-goo="">AI</span>
+        </span>
+        <span class="hero__role" id="hero-role" data-goo="">Architect</span>
+      </h1>
+
+      <a href="#portfolio" class="hero__scroll" data-go="portfolio">
+        <div class="hero__steps" id="hero-steps" aria-hidden="true">
+          <span class="is-active"></span><span></span><span></span><span></span>
+        </div>
+        <span class="hero__hint hero__hint--wheel" data-goo="" id="hero-scroll-hint">Scroll down to explore skills &amp;
+          work</span>
+        <span class="hero__hint hero__hint--touch" data-goo="">Swipe up to explore portfolio</span>
+        <svg class="hero__arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4.5v14.5" pathLength="1"></path>
+          <path d="M6.75 13.75 12 19l5.25-5.25" pathLength="1"></path>
+        </svg>
+      </a>
+    </section>
+
+    <!-- 2. PORTFOLIO SECTION (WEBGL CURVED-EDGE PANORAMA + CROSSHAIR RETICLE OVER BLURRED PORTRAIT) -->
+    <section id="portfolio" class="portfolio" aria-label="Portfolio">
+      <div class="portfolio__scene">
+        <header class="portfolio__head">
+          <div class="portfolio__topbar">
+            <div class="filters" role="group" aria-label="Work categories">
+              <button type="button" class="filters__item" data-filter="all" data-goo="" aria-pressed="true">All</button>
+              <button type="button" class="filters__item" data-filter="voice" data-goo="" aria-pressed="false">Voice
+                AI</button>
+              <button type="button" class="filters__item" data-filter="fullstack" data-goo=""
+                aria-pressed="false">Full-Stack</button>
+              <button type="button" class="filters__item" data-filter="datascience" data-goo=""
+                aria-pressed="false">Data &amp; CAD</button>
+            </div>
+
+            <div class="portfolio__tools">
+              <div class="views" role="group" aria-label="View mode">
+                <button type="button" class="views__item" data-view="strip" aria-pressed="true" title="Panoramic Strip"
+                  aria-label="Panoramic strip view">
+                  <svg viewBox="0 0 22 14" aria-hidden="true">
+                    <rect x="1" y="2.5" width="3" height="9"></rect>
+                    <rect x="6" y="1" width="10" height="12"></rect>
+                    <rect x="18" y="2.5" width="3" height="9"></rect>
+                  </svg>
+                </button>
+                <button type="button" class="views__item" data-view="grid" aria-pressed="false" title="Grid View"
+                  aria-label="Grid view">
+                  <svg viewBox="0 0 22 14" aria-hidden="true">
+                    <rect x="2" y="1.5" width="8" height="4.5"></rect>
+                    <rect x="12" y="1.5" width="8" height="4.5"></rect>
+                    <rect x="2" y="8" width="8" height="4.5"></rect>
+                    <rect x="12" y="8" width="8" height="4.5"></rect>
+                  </svg>
+                </button>
+              </div>
+              <div class="portfolio__stepper" aria-label="Carousel controls">
+                <button type="button" class="portfolio__step-btn" id="port-prev"
+                  aria-label="Previous project">←</button>
+                <span class="portfolio__counter" id="port-counter">01 / 06</span>
+                <button type="button" class="portfolio__step-btn" id="port-next" aria-label="Next project">→</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- WebGL Curved-Edge Strip Canvas + Center Crosshair Reticle + Optional Grid View -->
+        <div class="works" id="works-root">
+          <canvas class="works__canvas" id="works-canvas" aria-hidden="true"></canvas>
+
+          <div class="works__reticle xhair-host" id="works-reticle">
+            <span class="xhair" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <button type="button" class="works__center-hit" id="works-center-hit"
+              aria-label="Open selected case study"></button>
+          </div>
+
+          <div class="works__stage3d" id="works-stage3d" aria-hidden="true"></div>
+          <div class="works__grid-panel" id="works-grid-panel" hidden></div>
+
+          <div class="works__dock" id="works-caption">
+            <div class="works__dock-meta">
+              <span class="works__title" id="caption-title">Samvad AI</span>
+              <span class="works__subtitle" id="caption-subtitle">Voice AI &amp; Architecture</span>
+            </div>
+            <div class="works__dots" id="works-dots" role="tablist" aria-label="Select project"></div>
+          </div>
+          <ul class="works__list" id="works-accessible-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CASE STUDY SECTION -->
+    <section id="case" class="case" aria-label="Case study">
+      <!-- Left Media Stage -->
+      <div class="case__stage" id="case-stage">
+        <div class="case__gallery" id="case-gallery"></div>
+      </div>
+
+      <!-- Right Editorial Panel -->
+      <div class="case__panel" id="case-panel">
+        <article class="case__entry" id="case-entry"></article>
+      </div>
+    </section>
+
+    <!-- Case Top Nav (Fixed aligned to right panel below header) -->
+    <nav class="case__nav" id="case-nav" aria-label="Case navigation">
+      <button type="button" class="case__back" id="case-back-btn">
+        <svg class="case__arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.5 12H4.5"></path>
+          <path d="M10.25 6.75L4.5 12l5.75 5.25"></path>
+        </svg>
+        <span>All projects</span>
+      </button>
+      <div class="case__nav-right">
+        <button type="button" class="case__step" id="case-prev-btn" aria-label="Previous project">←</button>
+        <span class="case__count" id="case-counter">1 / 6</span>
+        <button type="button" class="case__step" id="case-next-btn" aria-label="Next project">→</button>
+      </div>
+    </nav>
+
+    <!-- 4. ABOUT SECTION -->
+    <section id="about" class="about" aria-label="About">
+      <div class="about__shade" aria-hidden="true"></div>
+      <div class="about__scroll" id="about-scroll">
+        <div class="about__content">
+          <div class="about__head">
+            <h2 class="about__title film-title">
+              <span class="about__line" data-goo="">Making sovereign</span>
+              <span class="about__line" data-goo="">AI human</span>
+            </h2>
+            <div class="about__lead">
+              <p data-goo="">
+                I’m Gowtham Vanapalli — an AI systems architect and full-stack engineer. Before writing a single line of
+                code, I study real human psychology, regional Indian speech nuances, and operational bottlenecks—then
+                architect autonomous voice platforms, resilient web systems, and deterministic caching pipelines where
+                the visuals and engineering make the complex clear.
+              </p>
+            </div>
+          </div>
+
+          <!-- Block 01: Numbers -->
+          <div class="about__block about__numbers">
+            <p class="about__label" data-goo="">Numbers</p>
+            <div class="about__pic about__pic--a">
+              <img src="assets/cases/samvad-ai-photo.jpg" alt="Samvad AI Voice System">
+            </div>
+            <div class="about__stat">
+              <strong data-odometer="5" data-suffix="+">5+</strong>
+              <span data-goo="">production AI<br>platforms shipped</span>
+            </div>
+            <div class="about__pic about__pic--b">
+              <img src="assets/cases/bhasha-setu-photo.jpg" alt="Bhasha Setu Pipeline">
+            </div>
+            <div class="about__stat">
+              <strong data-odometer="4" data-suffix="">4</strong>
+              <span data-goo="">disciplines unified:<br>Voice AI, Systems,<br>GenAI &amp; Data</span>
+            </div>
+            <div class="about__pic about__pic--c">
+              <img src="assets/cases/admissions-crm-photo.jpg" alt="Admissions CRM">
+            </div>
+            <div class="about__stat">
+              <strong data-odometer="3000" data-suffix="+">3,000+</strong>
+              <span data-goo="">autonomous Telugu<br>consultations</span>
+            </div>
+          </div>
+
+          <!-- Block 02: What I do -->
+          <div class="about__block about__items">
+            <p class="about__label" data-goo="">What I do</p>
+            <div class="about__item">
+              <span class="about__num" data-goo="">01</span>
+              <h3 class="about__name" data-goo="">Sovereign Voice AI</h3>
+              <p data-goo="">
+                Designing multi-turn conversational phone agents in regional Indian languages using Gnani Prisma STT and
+                Gnani Timbre TTS—engineered with 400ms natural turn pauses and strict cultural honorifics.
+              </p>
+            </div>
+            <div class="about__item">
+              <span class="about__num" data-goo="">02</span>
+              <h3 class="about__name" data-goo="">Full-Stack Systems</h3>
+              <p data-goo="">
+                Building resilient web applications with Next.js 15 App Router, TypeScript, Tailwind CSS, and SQLite WAL
+                mode with SHA-256 hash caching for 0ms playback and zero duplicate API billing.
+              </p>
+            </div>
+            <div class="about__item">
+              <span class="about__num" data-goo="">03</span>
+              <h3 class="about__name" data-goo="">GenAI &amp; Agents</h3>
+              <p data-goo="">
+                Orchestrating Google Gemini 2.5 Flash for real-time structured CRM extraction, strict anti-hallucination
+                guardrails, automated WhatsApp slip dispatch, and entity enrichment pipelines.
+              </p>
+            </div>
+            <div class="about__item">
+              <span class="about__num" data-goo="">04</span>
+              <h3 class="about__name" data-goo="">Data Science &amp; CAD</h3>
+              <p data-goo="">
+                Statistical trajectory modeling and predictive machine learning in Python, Scikit-Learn, and Power
+                BI—paired with precision computer-aided spatial projections in AutoCAD.
+              </p>
+            </div>
+          </div>
+
+          <!-- Block 03: Industries -->
+          <div class="about__block">
+            <p class="about__label" data-goo="">Domains &amp; experience</p>
+            <ul class="about__list">
+              <li><span data-goo="">Voice AI</span></li>
+              <li><span data-goo="">Higher Education</span></li>
+              <li><span data-goo="">Telephony</span></li>
+              <li><span data-goo="">Enterprise CRM</span></li>
+              <li><span data-goo="">Indic NLP</span></li>
+              <li><span data-goo="">Climate Analytics</span></li>
+              <li><span data-goo="">Engineering CAD</span></li>
+            </ul>
+          </div>
+
+          <!-- Block 04: Motto & Values -->
+          <div class="about__block about__values">
+            <p class="about__label" data-goo="">What matters to me</p>
+            <div class="about__value">
+              <span class="about__num" data-goo="">01</span>
+              <h3 class="about__big film-title" data-goo="">Tangible results</h3>
+              <p data-goo="">
+                Not just prototypes—production systems that eliminate counselor burnout, slash API costs to zero via
+                local cryptographic caching, and serve parents in their authentic mother tongue.
+              </p>
+            </div>
+            <div class="about__value">
+              <span class="about__num" data-goo="">02</span>
+              <h3 class="about__big film-title" data-goo="">Blue Hat rigor</h3>
+              <p data-goo="">
+                Leading system architecture at Aditya University (B.Tech CSE Data Science, 2023–2027) using Edward de
+                Bono’s Six Thinking Hats—aligning empathy, risk guardrails, and performance.
+              </p>
+            </div>
+            <div class="about__value">
+              <span class="about__num" data-goo="">03</span>
+              <h3 class="about__big film-title" data-goo="">Trying new things</h3>
+              <p data-goo="">
+                Pushing sovereign Indian speech technology, low-latency duplex audio pipelines, and kinetic WebGL
+                interfaces that make complex infrastructure feel effortless.
+              </p>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div class="about__cta">
+            <p class="about__motto film-title">
+              <span data-goo="">Have a challenge</span>
+              <span class="about__dim" data-goo="">worth building?</span>
+            </p>
+            <a href="#contacts" class="about__button" data-go="contacts">Get in touch</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTACTS SECTION -->
+    <section id="contacts" class="contacts" aria-label="Contacts">
+      <div class="contacts__inner">
+        <div class="contacts__meta" data-contacts-fade="">
+          <span>Kakinada, Andhra Pradesh, India</span>
+          <span class="contacts__time">
+            <i class="contacts__dot" aria-hidden="true"></i>
+            <span id="live-ist-clock">14:30:00</span>
+          </span>
+        </div>
+
+        <!-- Interactive Wide Eye-Band Particle Portrait with Crosshair Reticle -->
+        <div class="contacts__face xhair-host" id="contacts-face" aria-hidden="true">
+          <span class="xhair" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <canvas id="contacts-face-canvas"></canvas>
+        </div>
+
+        <!-- Giant Double-Layered Liquid Links -->
+        <nav class="contacts__links" aria-label="Contacts">
+          <a href="https://github.com/vanapalligowtham890-lab" class="contacts__link" target="_blank" rel="noopener">
+            <span class="contacts__liquid film-title"><span data-goo="">GitHub</span></span>
+            <span class="contacts__crisp" aria-hidden="true">GitHub</span>
+          </a>
+          <a href="https://linkedin.com/in/gowtham-vanapalli" class="contacts__link" target="_blank" rel="noopener">
+            <span class="contacts__liquid film-title"><span data-goo="">LinkedIn</span></span>
+            <span class="contacts__crisp" aria-hidden="true">LinkedIn</span>
+          </a>
+          <a href="mailto:vanapalligowtham9108@gmail.com" class="contacts__link">
+            <span class="contacts__liquid film-title"><span data-goo="">Email</span></span>
+            <span class="contacts__crisp" aria-hidden="true">Email</span>
+          </a>
+          <a href="https://github.com/vanapalligowtham890-lab/samdav-ai-.git" class="contacts__link" target="_blank"
+            rel="noopener">
+            <span class="contacts__liquid film-title"><span data-goo="">Samvad AI</span></span>
+            <span class="contacts__crisp" aria-hidden="true">Samvad AI</span>
+          </a>
+        </nav>
+
+        <!-- Interactive Multi-Modal Contact Form (Name + Smart Reply Detector + Voice/Video/Text Dot-Matrix Composer) -->
+        <form class="contacts__form" id="contacts-form" novalidate>
+          <div class="contacts__fields" data-contacts-fade="">
+            <input type="text" class="contacts__name" id="contact-name" name="name" placeholder="Name"
+              autocomplete="name" aria-label="Name">
+            <div class="reply" id="reply-box">
+              <span class="reply__lead">Reply to</span>
+              <span class="reply__value">
+                <input type="text" class="reply__input" id="reply-input" name="reply" autocomplete="off"
+                  spellcheck="false" aria-label="Where should I reply: email, phone or a profile">
+                <span class="reply__example" id="reply-example" aria-hidden="true">you@domain.com, @handle or
+                  +91...</span>
+              </span>
+              <span class="reply__kind" id="reply-kind" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Interactive Dot-Matrix Composer -->
+          <div class="composer" id="composer" data-mode="write" data-contacts-fade="">
+            <div class="composer__box xhair-host" id="composer-box">
+              <span class="xhair" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <canvas class="composer__dots" id="composer-dots" aria-hidden="true"></canvas>
+              <div class="composer__face" id="composer-face" aria-hidden="true">
+                <video id="composer-video" playsinline muted></video>
+                <canvas id="composer-still"></canvas>
+              </div>
+              <div class="composer__main">
+                <textarea class="composer__text" id="composer-text" name="message"
+                  placeholder="Tell me about your project" rows="1" aria-label="Message"></textarea>
+                <div class="composer__rec" aria-live="polite">
+                  <span class="composer__live"></span>
+                  <span class="composer__clock" id="composer-clock">0:00</span>
+                  <span class="composer__label" id="composer-label">Recording...</span>
+                </div>
+              </div>
+              <div class="composer__tools">
+                <button type="button" class="composer__tool" data-act="voice" aria-label="Record a voice message">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11.5" rx="3"></rect>
+                    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path>
+                  </svg>
+                  <span>Voice</span>
+                </button>
+                <button type="button" class="composer__tool" data-act="video" aria-label="Record a video message">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5"></circle>
+                    <circle cx="12" cy="12" r="3.2"></circle>
+                  </svg>
+                  <span>Video</span>
+                </button>
+                <button type="button" class="composer__tool composer__tool--round" data-act="play" aria-label="Play">
+                  <svg class="composer__play" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8.5 5.5v13l10-6.5z"></path>
+                  </svg>
+                  <svg class="composer__pause" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 6v12M15 6v12"></path>
+                  </svg>
+                </button>
+                <button type="button" class="composer__tool composer__tool--round" data-act="delete"
+                  aria-label="Delete">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"></path>
+                  </svg>
+                </button>
+                <button type="button" class="composer__tool composer__tool--round" data-act="cancel"
+                  aria-label="Cancel">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 7l10 10M17 7L7 17"></path>
+                  </svg>
+                </button>
+                <button type="button" class="composer__tool composer__tool--round composer__tool--stop" data-act="stop"
+                  aria-label="Stop">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="composer__hint" id="composer-hint" aria-live="polite">Type a note, or switch to Voice / Video
+              waveform mode</p>
+          </div>
+
+          <div class="contacts__action" data-contacts-fade="">
+            <button type="submit" class="contacts__send">
+              <span id="contacts-send-label">Get in touch</span>
+            </button>
+          </div>
+          <p class="contacts__consent" data-contacts-fade="">
+            Direct delivery to <a href="mailto:vanapalligowtham9108@gmail.com">vanapalligowtham9108@gmail.com</a>.
+          </p>
+        </form>
+
+        <!-- Celebration Thank-You Overlay -->
+        <div class="thanks" id="contacts-thanks" aria-live="polite" hidden>
+          <h2 class="thanks__title film-title" id="thanks-title">Thank you!</h2>
+          <p class="thanks__line" id="thanks-line">Message prepared for Gowtham Vanapalli.</p>
+          <button type="button" class="thanks__again" id="thanks-again">Send another message</button>
+        </div>
+
+        <div class="contacts__legal" data-contacts-fade="">
+          <span>© 2026 Gowtham Vanapalli</span>
+          <span>Aditya University • B.Tech CSE (Data Science)</span>
+        </div>
+      </div>
+
+      <!-- Magnetic Reticle Frame that snaps onto hovered links -->
+      <span class="contacts__frame" id="contacts-frame" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <div class="contacts__shade" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <!-- Interactive Case Study Guided Presentation Player (.talk) -->
+  <div class="talk" id="talk-overlay" aria-hidden="true">
+    <button type="button" class="talk__player control-host" id="talk-player" aria-label="Toggle presentation playback">
+      <span class="talk__frame">
+        <img src="assets/gowtham-avatar.webp" alt="Gowtham Vanapalli">
+      </span>
+      <svg class="talk__progress" viewBox="0 0 100 100">
+        <rect id="talk-progress-circle" x="2" y="2" width="96" height="96" rx="14" ry="14" pathLength="1"></rect>
+      </svg>
+      <span class="talk__voice" id="talk-voice"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="talk__toggle control">
+        <span class="talk__pause"><svg viewBox="0 0 24 24">
+            <path d="M9 6v12M15 6v12" class="control__line" />
+          </svg></span>
+        <span class="talk__play"><svg viewBox="0 0 24 24">
+            <path d="M8.5 5.5v13l10-6.5z" />
+          </svg></span>
+      </span>
+    </button>
+    <button type="button" class="talk__close control" id="talk-close" aria-label="Close presentation">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" class="control__line" />
+      </svg>
+    </button>
+    <button type="button" class="talk__sound control" id="talk-sound" aria-label="Toggle voice narration"
+      title="Toggle spoken narration">
+      <svg viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" class="control__line" />
+      </svg>
+    </button>
+    <svg class="talk__mark" id="talk-mark">
+      <ellipse pathLength="1" />
+    </svg>
+    <span class="talk__ripple" id="talk-ripple"></span>
+    <span class="talk__cursor" id="talk-cursor">
+      <svg viewBox="0 0 24 24">
+        <path d="M4.5 2.8 19 11.4l-6.4 1.5-3.1 6.3z" />
+      </svg>
+      <b>Gowtham</b>
+    </span>
+    <p class="talk__sub"><span class="talk__line" id="talk-line"></span></p>
+  </div>
+
+  <!-- Fullscreen Lightbox Media Viewer (.viewer) -->
+  <div class="viewer" id="media-viewer" role="dialog" aria-modal="true" aria-label="Project media viewer" tabindex="-1">
+    <div class="viewer__stage" id="viewer-stage">
+      <img class="viewer__media" id="viewer-img" alt="">
+    </div>
+    <span class="viewer__count" id="viewer-count">1 / 2</span>
+    <button type="button" class="control viewer__close" id="viewer-close" aria-label="Close">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" class="control__line" />
+      </svg>
+    </button>
+    <button type="button" class="control viewer__prev" id="viewer-prev" aria-label="Previous image">
+      <svg viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" class="control__line" />
+      </svg>
+    </button>
+    <button type="button" class="control viewer__next" id="viewer-next" aria-label="Next image">
+      <svg viewBox="0 0 24 24">
+        <path d="M9 6l6 6-6 6" class="control__line" />
+      </svg>
+    </button>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
