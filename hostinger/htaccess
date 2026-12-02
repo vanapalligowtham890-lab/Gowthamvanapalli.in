@@ -1,0 +1,94 @@
+# Hostinger Premium Web Hosting (LiteSpeed / Apache) configuration
+Options -Indexes
+ServerSignature Off
+DirectorySlash Off
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block direct external access to internal folders, hidden files, configs, and raw data
+  RewriteCond %{THE_REQUEST} \s/+(?:_pages|storage|vendor|data|scripts|node_modules)/ [NC,OR]
+  RewriteCond %{THE_REQUEST} \s/+api/mail-config [NC]
+  RewriteRule ^ - [F,L]
+
+  RewriteRule ^(?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+  RewriteRule \.(?:env|sqlite|db|log|py|sh|md|lock)$ - [F,L,NC]
+  RewriteRule ^package(?:-lock)?\.json$ - [F,L,NC]
+  RewriteRule ^api/mail-config(?:-example)?\.php$ - [F,L]
+
+  # Enforce HTTPS in production (compatible with Hostinger / Cloudflare proxies)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{HTTP_HOST} !^(?:localhost|127\.0\.0\.1)(?::\d+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Canonical 301 redirects (match original request line only so internal rewrites never loop)
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+ishiva-digital-technologies\.html[\s?] [NC]
+  RewriteRule ^ /ishiva-digital-technologies [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+blogs\.html[\s?] [NC]
+  RewriteRule ^ /blogs [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+blog-(founder|internships|interface|handoff|small-data|social)\.html[\s?] [NC]
+  RewriteRule ^ /blogs/%1 [R=301,L]
+
+  RewriteRule ^portfolio/?$ /work [R=301,L]
+  RewriteRule ^contacts/?$ /contact [R=301,L]
+  RewriteRule ^app/?$ /apps [R=301,L]
+  RewriteRule ^stack/?$ /architecture [R=301,L]
+  RewriteRule ^journal/?$ /blogs [R=301,L]
+  RewriteRule ^blog/?$ /blogs [R=301,L]
+  RewriteRule ^journal/(interface|handoff|small-data|social)/?$ /blogs/$1 [R=301,L]
+  RewriteRule ^journal-(interface|handoff|small-data|social)\.html$ /blogs/$1 [R=301,L]
+
+  # Normalize trailing slash on extensionless routes (except root /)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{THE_REQUEST} \s/+(.+?)/[\s?] [NC]
+  RewriteRule ^(.+?)/$ /$1 [R=301,L]
+
+  # Form API routes -> PHP handler
+  RewriteRule ^api/contact$ api/submit.php?kind=contact [QSA,L]
+  RewriteRule ^api/build-request$ api/submit.php?kind=build [QSA,L]
+
+  # Clean extensionless page routes -> pre-rendered SEO HTML
+  RewriteRule ^(work|practice|about|contact|apps|build|architecture|faq)$ _pages/$1.html [L]
+  RewriteRule ^case/(ishiva|ira-ai|agent-prayath|samvad-ai|bhasha-setu|admissions-crm|lead-matrix)$ _pages/case/$1.html [L]
+  RewriteRule ^ishiva-digital-technologies$ ishiva-digital-technologies.html [L]
+  RewriteRule ^blogs$ blogs.html [L]
+  RewriteRule ^blogs/(founder|internships|interface|handoff|small-data|social)$ blog-$1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  <FilesMatch "\.(?:html|htm)$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://images.unsplash.com data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml application/xml
+</IfModule>

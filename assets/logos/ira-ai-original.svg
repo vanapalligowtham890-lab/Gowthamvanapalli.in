@@ -1,0 +1,9 @@
+<svg class="logo-mark" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="44" height="44" rx="14" fill="#1a1410" />
+        <!-- Abstract I letter mark with orbiting ring -->
+        <rect x="19" y="9" width="6" height="26" rx="3" fill="white" />
+        <ellipse cx="22" cy="22" rx="13" ry="13" stroke="#ff5c3a" stroke-width="2" stroke-dasharray="4 2"
+          opacity="0.6" />
+        <circle cx="35" cy="22" r="3" fill="#ff5c3a" />
+        <circle cx="22" cy="9" r="2.5" fill="#00c49a" />
+      </svg>

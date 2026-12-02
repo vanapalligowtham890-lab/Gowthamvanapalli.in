@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 258 1030 750" role="img" aria-labelledby="brand">
+<title id="brand">Ishiva Digital Technologies</title>
+<defs><linearGradient id="blue" x2=".6" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#0089ec"/><stop offset=".65" stop-color="#062249"/><stop offset="1" stop-color="#007ce3"/></linearGradient><linearGradient id="teal" x2="1" y2="1"><stop stop-color="#008d89"/><stop offset="1" stop-color="#00cebd"/></linearGradient></defs>
+<rect x="110" y="258" width="1030" height="750" fill="white"/>
+<g fill="url(#blue)"><path d="M440 613V461q0-15 12-23l82-49v202q-48 17-94 22Zm0 52q52-11 98-27-24 57-98 62Z"/><path d="M565 358q0-5 5-5h74q105 0 161 80-35 34-82 66-10-71-82-74h-72q-4 0-4-5ZM724 539l96-67q24 101-45 171-56 56-139 56H515q30-22 56-65 2-4 10-4h29q94-2 114-91Z"/></g>
+<g fill="url(#teal)"><rect x="441" y="297" width="90" height="84" rx="8"/><rect x="837" y="314" width="28" height="28" rx="2"/><rect x="887" y="292" width="24" height="24" rx="2"/><rect x="878" y="335" width="24" height="25" rx="2"/><path d="M426 521C273 663 503 664 724 516 860 423 875 348 745 364 945 311 918 455 685 579 463 697 219 674 426 521Z"/></g>
+<g fill="#062343"><path d="M157 747h41v154h-41zM405 747l-21 33h-90q-23 0-21 14 0 10 32 11l43 3q59 4 58 48-1 45-60 45H222l20-33h97q23 0 22-12 0-12-29-14l-48-3q-57-3-56-48 1-44 57-44Z M431 747h41v59h102v-59h42v154h-42v-62H472v62h-41zM647 747h41v154h-41zM706 747h46l63 114 62-114h46l-78 138q-9 18-30 18t-29-16ZM872 901l84-140q10-16 29-16t28 16l95 140h-52l-70-114-69 114Z"/></g>
+<path fill="#009e99" d="m950 901 39-63 39 63Z"/><path stroke="#00a99e" stroke-width="5" d="M140 952h82m810 0h82"/>
+<text x="627" y="966" text-anchor="middle" font-family="Arial,sans-serif" font-size="50" letter-spacing="5" fill="#494e52">DIGITAL TECHNOLOGIES</text></svg>

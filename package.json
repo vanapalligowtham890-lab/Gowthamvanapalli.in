@@ -1,0 +1,14 @@
+{
+  "name": "gowtham-portfolio",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "pack": "node scripts/pack-hostinger.js"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.2"
+  }
+}

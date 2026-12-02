@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+mail.env
+hostinger/api/mail-config.php
+deploy/
+dist/
+storage/
+data/
+assets/tts/
+assets/voice/
+*.sqlite
+*.db
+*.log
+*.zip
