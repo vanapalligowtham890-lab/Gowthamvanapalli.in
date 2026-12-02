@@ -4,21 +4,27 @@ const {PROJECTS, studioPages, caseMarkup} = require('./studio');
 const {securityHeaders} = require('./security');
 
 const origin = 'https://gowthamvanapalli.in';
+const lastmod = '2026-12-02';
 const publications = new Map([['ishiva-digital-technologies', 'ishiva-digital-technologies.html'], ['blogs', 'blogs.html']]);
 for (const id of ['founder', 'internships', 'interface', 'handoff', 'small-data', 'social']) {
   publications.set('blogs/' + id, 'blog-' + id + '.html');
 }
 const studio = studioPages(PROJECTS);
 const descriptions = {
-  '': ['Gowtham Vanapalli | AI Engineer & Founder of Ishiva Digital Technologies', 'Explore Gowtham Vanapalli’s work in voice AI, machine learning and web engineering, and meet Ishiva Digital Technologies.'],
-  about: ['About Gowtham Vanapalli', 'Meet the founder of Ishiva Digital Technologies and learn about his engineering practice and internship program.'],
-  work: ['Selected engineering projects', 'Explore seven projects by Gowtham Vanapalli, including Ishiva Digital Technologies, IRA AI and Agent Prayath.'],
-  practice: ['Engineering practice', 'How Gowtham defines a product problem, builds a working system and evaluates the result.'],
-  contact: ['Contact Gowtham Vanapalli', 'Send Gowtham a message about an engineering project, an early prototype or a research collaboration.'],
-  apps: ['Apps directory', 'Browse Gowtham’s engineering projects, including the Agent Prayath desktop coding assistant.'],
-  build: ['Build with Gowtham', 'Submit your project brief for a collaboration in AI, web development or data science.'],
-  architecture: ['Engineering stack', 'Explore the tools and technologies behind Gowtham’s featured engineering projects.'],
-  faq: ['Portfolio FAQ', 'Find answers about the portfolio walkthrough and how to propose a collaboration.']
+  '': ['Gowtham Vanapalli | AI Engineer & Founder of Ishiva Digital Technologies', 'Explore Gowtham Vanapalli’s work in voice AI, machine learning and full-stack development. Learn about Ishiva Digital Technologies, its founder and internship program.'],
+  about: ['About Gowtham Vanapalli — AI Engineer & Founder', 'Meet Gowtham Vanapalli, AI engineer, full-stack builder and founder of Ishiva Digital Technologies, plus his engineering principles and internship program.'],
+  work: ['Selected Engineering Projects | Gowtham Vanapalli', 'Explore seven projects by Gowtham Vanapalli, including Samvad AI, Bhasha Setu, Admissions CRM, Agent Prayath, Lead Matrix Pro, Ishiva and IRA AI.'],
+  practice: ['Engineering Practice | Gowtham Vanapalli', 'How Gowtham Vanapalli turns ambiguous product problems into reliable web systems, data pipelines, and practical AI workflows.'],
+  contact: ['Contact Gowtham Vanapalli — Collaborations & Enquiries', 'Get in touch with Gowtham Vanapalli about an AI system, web product, prototype, or engineering collaboration.'],
+  apps: ['Apps Directory | Gowtham Vanapalli', 'Browse Gowtham Vanapalli’s portfolio applications, voice AI systems, automation pipelines and open-source repositories.'],
+  build: ['Build with Gowtham | Gowtham Vanapalli', 'Submit your project brief to collaborate with Gowtham Vanapalli in voice AI, machine learning or full-stack web engineering.'],
+  architecture: ['Engineering Stack | Gowtham Vanapalli', 'Explore the frameworks, speech engines, databases and AI architectures powering Gowtham Vanapalli’s projects.'],
+  faq: ['Portfolio FAQ | Gowtham Vanapalli', 'Answers about Gowtham Vanapalli’s portfolio walkthrough, engineering workflow and how to propose a collaboration.']
+};
+const caseSeoDescriptions = {
+  'admissions-crm': 'Admissions CRM by Gowtham Vanapalli: Next.js 15 and SQLite WAL telephony lead matrix scoring consultations and dispatching WhatsApp follow-ups.',
+  'samvad-ai': 'Samvad AI by Gowtham Vanapalli: multilingual voice calling agent using Gnani Prisma STT, Timbre TTS, Gemini 2.5 and SQLite caching.',
+  'lead-matrix': 'Lead Matrix Pro by Gowtham Vanapalli: asynchronous Python pipeline combining LLM ICP scoring and SHA-256 deduplication for enterprise outreach.'
 };
 const aliases = new Map(Object.entries({journal: 'blogs', blog: 'blogs', portfolio: 'work', contacts: 'contact', app: 'apps', stack: 'architecture', 'index.html': ''}));
 for (const [route, file] of publications) aliases.set(file, route);
@@ -30,13 +36,54 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const routes = [...Object.keys(descriptions), ...Object.keys(PROJECTS).map(id => 'case/' + id), ...publications.keys()];
 
+function routeSchema(route, slug, title, description) {
+  if (slug) {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: PROJECTS[slug].title,
+      applicationCategory: 'DeveloperApplication',
+      description,
+      url: `${origin}/${route}`,
+      author: {'@type': 'Person', name: 'Gowtham Vanapalli', url: `${origin}/about`}
+    });
+  }
+  if (route === 'faq') {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How do I watch the agents build?',
+          acceptedAnswer: {'@type': 'Answer', text: 'The build starts when the page opens. You can scroll while the agents place each section.'}
+        },
+        {
+          '@type': 'Question',
+          name: 'How do I propose a collaboration?',
+          acceptedAnswer: {'@type': 'Answer', text: 'Submit a project brief on https://gowthamvanapalli.in/build or email contact@gowthamvanapalli.in.'}
+        }
+      ]
+    });
+  }
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${origin}/${route}`
+  });
+}
+
 function portfolioPage(route) {
   const rawSlug = route.startsWith('case/') ? route.slice(5) : null;
   const slug = rawSlug && Object.hasOwn(PROJECTS, rawSlug) ? rawSlug : null;
   if (rawSlug && !slug) return null;
   const page = slug ? 'case' : route || 'home';
-  const [label, description] = slug ? [PROJECTS[slug].title, PROJECTS[slug].intro] : descriptions[route];
-  const title = escape(route ? label + ' | Gowtham Vanapalli' : label);
+  const [label, defaultDesc] = slug ? [`${PROJECTS[slug].title} | Gowtham Vanapalli`, caseSeoDescriptions[slug] || PROJECTS[slug].intro] : descriptions[route];
+  const title = escape(label);
+  const description = escape(defaultDesc);
+  const canonicalUrl = `${origin}/${route}`;
   let html = read('index.html');
   if (route) html = html.replace('<html lang="en" class="is-booting">', '<html lang="en">');
   if (Object.hasOwn(studio, page)) {
@@ -44,25 +91,46 @@ function portfolioPage(route) {
     html = html.replace('</main>', '<section class="page studio-page" data-page="' + page + '"><h1>' + heading + '</h1><div>' + body + '</div></section></main>');
   }
   if (slug) html = html.replace('id="case-study"></article>', () => 'id="case-study">' + caseMarkup(slug) + '</article>');
+  if (route) {
+    html = html.replace('</head>', `  <script type="application/ld+json">${routeSchema(route, slug, label, defaultDesc)}</script>\n</head>`);
+  }
   return html.replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
-    .replace(/(<meta name="description" content=")[^"]+/, '$1' + escape(description))
+    .replace(/(<meta name="description" content=")[^"]+/, '$1' + description)
     .replace(/(<meta property="og:title" content=")[^"]+/, '$1' + title)
-    .replace(/(<meta property="og:description" content=")[^"]+/, '$1' + escape(description))
-    .replace(/(<link rel="canonical" href=")[^"]+/, '$1' + origin + '/' + route)
+    .replace(/(<meta property="og:description" content=")[^"]+/, '$1' + description)
+    .replace(/(<meta property="og:url" content=")[^"]+/, '$1' + canonicalUrl)
+    .replace(/(<link rel="canonical" href=")[^"]+/, '$1' + canonicalUrl)
     .replace(/(<section class="page [^"]*" data-page="([^"]+)"[^>]*?)>/g, (_, tag, id) => {
       tag = tag.replace(/ is-active| hidden/g, '');
       return id === page ? tag.replace('class="page ', 'class="page is-active ') + '>' : tag + ' hidden>';
     });
 }
 
+function urlPriority(route) {
+  if (route === '') return ['weekly', '1.0'];
+  if (['work', 'about', 'ishiva-digital-technologies', 'blogs'].includes(route)) return ['weekly', '0.9'];
+  if (route.startsWith('case/')) return ['monthly', '0.85'];
+  return ['monthly', '0.8'];
+}
+
 function buildSitemapXml() {
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    routes.map(r => '<url><loc>' + origin + '/' + r + '</loc></url>').join('') +
-    '</urlset>\n';
+  const entries = routes.map(r => {
+    const [freq, prio] = urlPriority(r);
+    return `  <url>\n    <loc>${origin}/${r}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${prio}</priority>\n  </url>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
 function buildRobotsTxt() {
-  return 'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ' + origin + '/sitemap.xml\n';
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /storage/',
+    'Disallow: /_pages/',
+    `Sitemap: ${origin}/sitemap.xml`,
+    ''
+  ].join('\n');
 }
 
 function searchPages(req, res) {
