@@ -11,22 +11,24 @@ for (const id of ['founder', 'internships', 'interface', 'handoff', 'small-data'
 }
 const studio = studioPages(PROJECTS);
 const descriptions = {
-  '': ['Gowtham Vanapalli | AI Engineer & Founder of Ishiva Digital Technologies', 'Gowtham Vanapalli in Kakinada, Andhra Pradesh: voice AI, RAG chatbots, full-stack web engineering, Ishiva Digital Technologies services and 18+ student internships.'],
-  about: ['About Gowtham Vanapalli — AI Engineer in Kakinada, Andhra Pradesh', 'Meet Gowtham Vanapalli, AI engineer, full-stack builder and founder of Ishiva Digital Technologies in Kakinada, Andhra Pradesh, plus student internship programs.'],
-  work: ['Selected AI & Full-Stack Projects | Gowtham Vanapalli', 'Explore seven projects by Gowtham Vanapalli, including Samvad AI, Bhasha Setu, Admissions CRM, Agent Prayath, Lead Matrix Pro, Ishiva and IRA AI.'],
-  practice: ['Engineering Practice | Gowtham Vanapalli', 'How Gowtham Vanapalli turns ambiguous product problems into reliable web systems, data pipelines, and practical AI workflows in India.'],
-  contact: ['Contact Gowtham Vanapalli — Collaborations & Enquiries', 'Get in touch with Gowtham Vanapalli in Kakinada, Andhra Pradesh about AI systems, web products, Ishiva services, or collaborations.'],
-  apps: ['Apps Directory | Gowtham Vanapalli', 'Browse Gowtham Vanapalli’s portfolio applications, voice AI systems, RAG chatbots, automation pipelines and open-source repositories.'],
-  build: ['Build with Gowtham | Gowtham Vanapalli', 'Submit your project brief to collaborate with Gowtham Vanapalli in voice AI, machine learning or full-stack web engineering.'],
-  architecture: ['Engineering Stack | Gowtham Vanapalli', 'Explore the frameworks, speech engines, RAG pipelines, databases and AI architectures powering Gowtham Vanapalli’s projects.'],
-  faq: ['Portfolio FAQ | Gowtham Vanapalli', 'Answers about Gowtham Vanapalli’s portfolio, Ishiva Digital Technologies in Kakinada and how to propose a collaboration.']
+  '': ['Gowtham Vanapalli | AI Engineer & Founder of Ishiva Digital Technologies', 'Gowtham Vanapalli in Kakinada, Andhra Pradesh: voice AI, RAG chatbots, full-stack web engineering, Ishiva Digital Technologies services and 18+ software internships in India.'],
+  about: ['About Gowtham Vanapalli — AI Engineer in Kakinada, Andhra Pradesh', 'Meet Gowtham Vanapalli, AI engineer, full-stack builder and founder of Ishiva Digital Technologies in Kakinada, Andhra Pradesh, plus 18+ student software internships.'],
+  work: ['Selected AI & Full-Stack Projects | Gowtham Vanapalli', 'Explore seven engineering projects by Gowtham Vanapalli: Samvad AI, Bhasha Setu, Admissions CRM, Agent Prayath, Lead Matrix Pro, Ishiva and IRA AI.'],
+  practice: ['AI & Web Engineering Practice in Kakinada | Gowtham Vanapalli', 'How Gowtham Vanapalli and Ishiva Digital Technologies in Kakinada, Andhra Pradesh turn product problems into web apps, data pipelines, and AI workflows.'],
+  contact: ['Contact Gowtham Vanapalli — Kakinada, Andhra Pradesh & Remote India', 'Contact Gowtham Vanapalli in Kakinada, Andhra Pradesh for AI systems, web development, Ishiva Digital Technologies projects, or engineering collaborations.'],
+  apps: ['Apps Directory & Open Source | Gowtham Vanapalli', 'Browse Gowtham Vanapalli’s AI apps, Telugu voice agents, RAG chatbots, automation pipelines, Ishiva Digital Technologies services, and 18+ software internships.'],
+  build: ['Build with Gowtham Vanapalli | Custom AI & Web Systems', 'Submit your project brief to build voice AI, RAG chatbots, or full-stack web applications with Gowtham Vanapalli and Ishiva Digital Technologies.'],
+  architecture: ['AI & Full-Stack Engineering Stack | Gowtham Vanapalli', 'Explore the frameworks, Indian speech engines (Gnani Prisma, FastConformer), RAG pipelines, SQLite WAL, and cloud stacks powering Gowtham Vanapalli’s systems.'],
+  faq: ['FAQ — Gowtham Vanapalli, Ishiva Digital Technologies & Internships', 'Direct answers about Gowtham Vanapalli, Ishiva Digital Technologies in Kakinada, Andhra Pradesh, and 18+ software internships in Andhra Pradesh and India.']
 };
 const caseSeoDescriptions = {
   'admissions-crm': 'Admissions CRM by Gowtham Vanapalli: Next.js 15 and SQLite WAL telephony lead matrix scoring consultations and dispatching WhatsApp follow-ups.',
   'samvad-ai': 'Samvad AI by Gowtham Vanapalli: multilingual Telugu & Hindi voice calling agent using Gnani Prisma STT, Timbre TTS, Gemini 2.5 and SQLite caching.',
   'lead-matrix': 'Lead Matrix Pro by Gowtham Vanapalli: asynchronous Python pipeline combining LLM ICP scoring and SHA-256 deduplication for enterprise outreach.',
   'ira-ai': 'IRA AI by Gowtham Vanapalli: RAG and API-powered AI chatbot featuring cartoon-voice learning mode for kids and playful math and science for adults.',
-  'ishiva': 'Ishiva Digital Technologies in Kakinada, Andhra Pradesh: web development, SEO, digital marketing, workflow automation and 18+ student internships.'
+  'ishiva': 'Ishiva Digital Technologies in Kakinada, Andhra Pradesh: web development, SEO, digital marketing, workflow automation and 18+ student internships.',
+  'bhasha-setu': 'Bhasha Setu by Gowtham Vanapalli: real-time Indic speech-to-speech translation over full-duplex WebSockets, Indic FastConformer and FastAPI under 300ms latency.',
+  'agent-prayath': 'Agent Prayath by Gowtham Vanapalli: Python & CustomTkinter desktop AI coding assistant using Gemini and OpenRouter for code inspection, test cases and viva prep.'
 };
 const aliases = new Map(Object.entries({journal: 'blogs', blog: 'blogs', portfolio: 'work', contacts: 'contact', app: 'apps', stack: 'architecture', 'index.html': ''}));
 for (const [route, file] of publications) aliases.set(file, route);
