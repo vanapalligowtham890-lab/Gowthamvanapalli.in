@@ -6,7 +6,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "pack": "node scripts/pack-hostinger.js"
+    "pack": "node scripts/pack-hostinger.js",
+    "build:cf": "node scripts/build-cloudflare.js"
   },
   "dependencies": {
     "nodemailer": "10.6.2"
