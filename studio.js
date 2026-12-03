@@ -96,10 +96,10 @@ const PROJECTS = {
     "title": "Samvad AI",
     "label": "Voice Calling Platform",
     "intro": "Voice conversations are the primary bridge between universities and Indian families.",
-    "cover": "assets/logos/samvad-ai-official.png",
+    "cover": "assets/logos/samvad-ai-official.webp",
     "brandKind": "logo",
     "brandName": "samvad",
-    "secondary": "assets/cases/samvad-ai-3.jpg",
+    "secondary": "assets/cases/samvad-ai-3.webp",
     "alt": "Samvad AI — संवाद logo",
     "question": "Inside the project",
     "story": [
@@ -125,10 +125,10 @@ const PROJECTS = {
     "title": "Bhasha Setu",
     "label": "Real-Time Speech Bridge",
     "intro": "Bhasha Setu eliminates language barriers across India by enabling low-latency, two-way voice communication across regional dialects.",
-    "cover": "assets/logos/bhasha-setu-official.png",
+    "cover": "assets/logos/bhasha-setu-official.webp",
     "brandKind": "logo",
     "brandName": "bhasha",
-    "secondary": "assets/cases/bhasha-setu-3.jpg",
+    "secondary": "assets/cases/bhasha-setu-3.webp",
     "alt": "Bhasha Setu — भाषा सेतु logo",
     "question": "Inside the project",
     "story": [
@@ -155,7 +155,7 @@ const PROJECTS = {
     "label": "Telephony Lead Matrix",
     "intro": "Engineered with Next.js 15 App Router and SQLite in Write-Ahead Log mode, this platform ingests automated phone consultations, scores parental priorities, verifies strict privacy boundaries with synthetic data, and dispatches instant counseling slips via WhatsApp.",
     "cover": "assets/logos/admissions-crm.svg",
-    "secondary": "assets/cases/admissions-crm-3.jpg",
+    "secondary": "assets/cases/admissions-crm-3.webp",
     "alt": "Admissions CRM product mark",
     "question": "Inside the project",
     "story": [
@@ -183,7 +183,7 @@ const PROJECTS = {
     "intro": "High-throughput asynchronous enrichment engine combining concurrent prospect scraping, LLM-driven Ideal Customer Profile scoring, and deterministic SHA-256 + fuzzy deduplication to scale enterprise outreach 10x.",
     "cover": "assets/logos/lead-matrix-original.png",
     "brandKind": "logo",
-    "secondary": "assets/cases/lead-matrix-3.jpg",
+    "secondary": "assets/cases/lead-matrix-3.webp",
     "alt": "Lead Matrix application icon",
     "question": "Inside the project",
     "story": [
@@ -221,7 +221,7 @@ function studioPages(projects) {
   const pages = {
     apps: ['Apps directory', entries.map(([slug,p]) => '<a href="/case/'+slug+'">'+p.title+' →</a>').join('')+'<a href="https://github.com/vanapalligowtham890-lab">Browse public repositories ↗</a>'],
     architecture: ['Engineering stack', entries.filter(([,p]) => p.stack).map(([,p]) => '<details><summary>'+p.title+'</summary><p>'+p.stack+'</p></details>').join('')],
-    faq: ['Common questions','<details open><summary>How do I watch the agents build?</summary><p>The build starts when the page opens. You can scroll while the agents place each section.</p></details><details><summary>How do I propose a collaboration?</summary><a href="/build">Submit a brief →</a></details>'],
+    faq: ['Common questions','<details open><summary>Who is Gowtham Vanapalli?</summary><p>Gowtham Vanapalli is an AI engineer, full-stack builder, and founder of Ishiva Digital Technologies in Kakinada, Andhra Pradesh, India—building voice AI (Samvad AI), speech translation (Bhasha Setu), RAG chatbots (IRA AI), and production web systems.</p></details><details open><summary>How do I apply for software internships in Andhra Pradesh &amp; India at Ishiva?</summary><p>Apply directly on <a href="/blogs/internships">/blogs/internships</a>. Applicants must be 18+, provide an active phone number, choose a work location with Ishiva (Kakinada, Andhra Pradesh, or Remote India), select at least one frontend and one backend skill, preview/upload a CV/resume, and write about themselves.</p></details><details><summary>What does Ishiva Digital Technologies build?</summary><p>Ishiva Digital Technologies builds custom websites, web applications, technical SEO, brand interfaces, and workflow automation for clients in Kakinada, Andhra Pradesh, and nationwide across India. <a href="/ishiva-digital-technologies">Explore Ishiva →</a></p></details><details><summary>How do I watch the agents build?</summary><p>The build starts when the page opens. You can scroll while the agents place each section.</p></details><details><summary>How do I propose a collaboration?</summary><a href="/build">Submit a brief →</a></details>'],
     build: ['Build with me','<form class="contact-form"><div class="hp-field" aria-hidden="true"><label><span>Leave blank</span><input name="company" tabindex="-1" autocomplete="off"></label></div><label><span>Your name</span><input name="name" autocomplete="name" required placeholder="How should I address you?"></label><label><span>Reply email</span><input type="email" name="contact" autocomplete="email" required placeholder="you@example.com"></label><label><span>What should we build?</span><textarea name="idea" rows="5" required placeholder="Share your idea, goals or timeline."></textarea></label><button class="button button--dark" type="submit">Submit project brief <span>→</span></button><p class="form-status" role="status" aria-live="polite"></p></form>']
   };
   return pages;
@@ -263,10 +263,10 @@ function configureStudio(projects) {
     const notes = Object.hasOwn(dashboardNotes, safeSlug) ? dashboardNotes[safeSlug] : null;
     return `
       <header class="case-hero${safeSlug === 'ishiva' ? ' case-hero--ishiva' : ''}"><div><p class="eyebrow">${data.label}</p><h1 id="case-title">${safeSlug === 'ishiva' ? '<span>Ishiva Digital</span> <span>Technologies</span>' : data.title}</h1></div><p>${data.intro}</p></header>
-      <figure class="case-cover${data.brandKind ? ' project-brand' : ''}${data.brandKind === 'prayath' ? ' project-brand--prayath' : ''}${data.brandName ? ' project-brand--' + data.brandName : ''}">${data.brandKind === 'ira' ? '<span class="ira-brand" role="img" aria-label="IRA AI original application logo"><img src="/assets/logos/ira-ai-original.svg" width="44" height="44" alt="" aria-hidden="true"><span aria-hidden="true">IRA <b>AI</b></span></span>' : data.brandKind === 'prayath' ? '<span class="prayath-wordmark" role="img" aria-label="Agent Prayath application wordmark">&gt;_ AGENT PRAYATH</span>' : `<img${data.brandKind === 'logo' ? ' class="project-logo"' : ''} src="${data.cover}" alt="${data.alt}">`}</figure>
+      <figure class="case-cover${data.brandKind ? ' project-brand' : ''}${data.brandKind === 'prayath' ? ' project-brand--prayath' : ''}${data.brandName ? ' project-brand--' + data.brandName : ''}">${data.brandKind === 'ira' ? '<span class="ira-brand" role="img" aria-label="IRA AI original application logo"><img src="/assets/logos/ira-ai-original.svg" width="44" height="44" alt="" aria-hidden="true"><span aria-hidden="true">IRA <b>AI</b></span></span>' : data.brandKind === 'prayath' ? '<span class="prayath-wordmark" role="img" aria-label="Agent Prayath application wordmark">&gt;_ AGENT PRAYATH</span>' : `<img${data.brandKind === 'logo' ? ' class="project-logo"' : ''} src="${data.cover}" alt="${data.alt}" decoding="async">`}</figure>
       ${data.story ? `<section class="case-copy${safeSlug === 'ishiva' ? ' case-copy--ishiva' : ''}"><h2>${data.question}</h2><div>${data.story.map(p => `<p>${p}</p>`).join('')}<div class="case-metrics">${data.metrics.map(([n,l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></div></section>
       <section class="project-dashboard${safeSlug === 'ishiva' ? ' project-dashboard--ishiva' : ''}"><p class="eyebrow">${safeSlug === 'ishiva' ? 'HOW TO GET STARTED' : 'Workflow dashboard · illustrative walkthrough'}</p><h2>${data.workflowTitle || data.title}</h2>${data.workflowIntro ? `<p class="workflow-intro">${data.workflowIntro}</p>` : ''}${data.metrics.map(([number, step], i) => `<details ${i === 0 ? 'open' : ''}><summary>${number} · ${step}</summary><p>${notes?.[i] || step}</p></details>`).join('')}<p class="case-stack">Stack · ${data.stack}</p>${safeSlug === 'ishiva' ? '<a class="case-enquiry" href="/ishiva-digital-technologies#contact">Discuss a project with Ishiva <span aria-hidden="true">↗</span></a>' : ''}</section>` : ''}
-      ${data.source ? `<p class="section-pad"><a class="button button--dark" href="${data.source}">Explore the ${data.title} repository</a></p>` : `<figure class="case-secondary"><img src="${data.secondary}" alt="${data.title} project reference" loading="lazy"><figcaption>${data.title} · Project reference</figcaption></figure>`}`;
+      ${data.source ? `<p class="section-pad"><a class="button button--dark" href="${data.source}">Explore the ${data.title} repository</a></p>` : `<figure class="case-secondary"><img src="${data.secondary}" alt="${data.title} project reference" loading="lazy" decoding="async"><figcaption>${data.title} · Project reference</figcaption></figure>`}`;
   }
 
 

@@ -5,6 +5,7 @@ const CSP_HEADER = [
   "img-src 'self' https://images.unsplash.com data:",
   "font-src 'self'",
   "connect-src 'self'",
+  "frame-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -8,6 +8,13 @@ const ALLOWED_INTERNSHIP_TYPES = new Set([
   'Full-Stack Engineering Intern',
   'AI & RAG Systems Intern'
 ]);
+const ALLOWED_WORK_LOCATIONS = new Set([
+  'Kakinada, Andhra Pradesh (On-Site / Hybrid)',
+  'East Godavari / Rajahmundry Area, AP (Hybrid)',
+  'Visakhapatnam / Vijayawada, AP (Hybrid / Remote)',
+  'Anywhere in Andhra Pradesh (Remote)',
+  'Anywhere in India (Remote)'
+]);
 const ALLOWED_CV_MIMES = new Set([
   'application/pdf',
   'application/msword',
@@ -67,8 +74,9 @@ function textBodyFor(inquiry) {
       '',
       `Name: ${inquiry.name}`,
       `Email: ${inquiry.email}`,
-      `City / College: ${inquiry.city || 'Not specified'}`,
-      `Phone / WhatsApp: ${inquiry.phone || 'Not specified'}`,
+      `Contact Number: ${inquiry.phone}`,
+      `Work Location with Ishiva: ${inquiry.workLocation}`,
+      `College / Institution: ${inquiry.college || 'Not specified'}`,
       `Track: ${inquiry.internshipType}`,
       `Age 18+ Confirmed: ${inquiry.age18Confirmed ? 'Yes' : 'No'}`,
       `Portfolio / GitHub: ${inquiry.portfolioUrl || 'Not provided'}`,
@@ -261,27 +269,30 @@ export async function handleInternship(context) {
   const field = (key) => (typeof input[key] === 'string' ? input[key].trim() : '');
   const name = field('name');
   const email = field('email');
-  const city = field('city');
   const phone = field('phone');
+  const workLocation = field('workLocation');
+  const college = field('college') || field('city');
   const internshipType = field('internshipType');
   const portfolioUrl = field('portfolioUrl');
   const about = field('about');
   const frontendSkills = cleanSkillList(input.frontendSkills);
   const backendSkills = cleanSkillList(input.backendSkills);
   const cv = validateCvPayload(input.cv);
+  const phoneDigits = phone.replace(/\D/g, '');
 
   if (
     !name || name.length < 2 || name.length > 120 || /[\x00-\x1f\x7f]/.test(name) ||
     !email || email.length > 254 || /[\x00-\x1f\x7f]/.test(email) || !/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]{2,}$/.test(email) ||
-    city.length > 120 || /[\x00-\x1f\x7f]/.test(city) ||
-    phone.length > 30 || /[\x00-\x1f\x7f]/.test(phone) ||
+    !/^[+\d\s().-]{7,24}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15 ||
+    !ALLOWED_WORK_LOCATIONS.has(workLocation) ||
+    college.length > 120 || /[\x00-\x1f\x7f]/.test(college) ||
     portfolioUrl.length > 254 || /[\x00-\x1f\x7f]/.test(portfolioUrl) ||
     !ALLOWED_INTERNSHIP_TYPES.has(internshipType) ||
     input.age18Confirmed !== true ||
     !frontendSkills || !backendSkills ||
     about.length < 20 || about.length > 5000 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(about)
   ) {
-    return jsonReply(422, {error: 'Please complete all required fields: age 18+, track, 1+ frontend & 1+ backend skill, and About you.'});
+    return jsonReply(422, {error: 'Please complete all required fields: valid contact number, work location, track, age 18+, 1+ frontend & 1+ backend skill, and About you.'});
   }
   if (!cv) {
     return jsonReply(422, {error: 'Please attach a valid CV / Resume file (.pdf, .doc, or .docx up to 2 MB).'});
@@ -294,8 +305,9 @@ export async function handleInternship(context) {
     kind: 'internship',
     name,
     email,
-    city,
     phone,
+    workLocation,
+    college,
     internshipType,
     portfolioUrl,
     frontendSkills,
@@ -308,8 +320,9 @@ export async function handleInternship(context) {
       id,
       name,
       email,
-      city,
       phone,
+      workLocation,
+      college,
       internshipType,
       portfolioUrl,
       frontendSkills,
@@ -319,7 +332,7 @@ export async function handleInternship(context) {
       cv,
       received
     }),
-    context: internshipType,
+    context: `${internshipType} (${workLocation})`,
     received
   };
 

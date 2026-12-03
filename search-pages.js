@@ -50,11 +50,51 @@ function routeSchema(route, slug, title, description) {
       author: {'@type': 'Person', name: 'Gowtham Vanapalli', url: `${origin}/about`}
     });
   }
+  if (route === 'work') {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: title,
+      description,
+      url: `${origin}/work`,
+      itemListElement: Object.keys(PROJECTS).map((id, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: PROJECTS[id].title,
+        url: `${origin}/case/${id}`
+      }))
+    });
+  }
+  if (route === 'about') {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: {
+        '@type': 'Person',
+        name: 'Gowtham Vanapalli',
+        jobTitle: 'AI Engineer, Full-Stack Developer & Founder of Ishiva Digital Technologies',
+        url: `${origin}/about`,
+        homeLocation: {'@type': 'Place', name: 'Kakinada, Andhra Pradesh, India'},
+        alumniOf: {'@type': 'CollegeOrUniversity', name: 'Aditya University'},
+        sameAs: ['https://github.com/vanapalligowtham890-lab', 'https://www.linkedin.com/in/gowtham-ai-dev/']
+      }
+    });
+  }
   if (route === 'faq') {
     return JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
       mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Who is Gowtham Vanapalli?',
+          acceptedAnswer: {'@type': 'Answer', text: 'Gowtham Vanapalli is an AI engineer, full-stack developer, and founder of Ishiva Digital Technologies in Kakinada, Andhra Pradesh, India, building Samvad AI, Bhasha Setu, IRA AI, and production web systems.'}
+        },
+        {
+          '@type': 'Question',
+          name: 'How do I apply for software internships in Andhra Pradesh and India at Ishiva Digital Technologies?',
+          acceptedAnswer: {'@type': 'Answer', text: 'Apply online at https://gowthamvanapalli.in/blogs/internships. Applicants must be 18+, provide a valid contact number, select their work location with Ishiva, choose at least one frontend and one backend skill, upload a CV/resume, and write a personal introduction.'}
+        },
         {
           '@type': 'Question',
           name: 'How do I watch the agents build?',
