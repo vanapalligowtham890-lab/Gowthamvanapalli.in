@@ -44,21 +44,21 @@ function buildCloudflareOutput() {
 }
 
 function writeGuide() {
-  const md = `# Migrating gowthamvanapalli.in to Cloudflare Pages (Zero Downtime & Full SEO)
+  const md = `# Deploying gowthamvanapalli.in on Cloudflare Workers + Static Assets (Zero Downtime & Full SEO)
 
-**Important Sequence Rule:** Deploy and verify everything on the \`*.pages.dev\` preview URL **first** before changing nameservers at Hostinger or canceling Hostinger Web Hosting.
+**Important Sequence Rule:** Deploy and verify everything on the \`*.workers.dev\` preview URL **first** before changing nameservers at Hostinger or canceling Hostinger Web Hosting.
 
-## Phase 1 — Deploy from GitHub to Cloudflare Pages (Free Plan)
-1. Sign up / log in at https://dash.cloudflare.com -> **Workers & Pages** -> **Create** -> **Pages** -> **Connect to Git**.
+## Phase 1 — Deploy from GitHub to Cloudflare Workers (Free Plan)
+1. Sign up / log in at https://dash.cloudflare.com -> **Workers & Pages** -> **Create** -> **Import a repository**.
 2. Select repository: \`vanapalligowtham890-lab/Gowthamvanapalli.in\` (\`main\` branch).
-3. Configure build settings:
+3. Configure build settings (Workers Builds defaults):
    - **Build command:** \`npm run build:cf\`
-   - **Build output directory:** \`dist/cloudflare-pages\`
-   - Root directory: \`/\` (leave default — Cloudflare automatically compiles \`/functions/\`).
+   - **Deploy command:** \`npx wrangler deploy\`
+   - Configuration is read automatically from \`wrangler.jsonc\` (\`main: cloudflare/worker.js\`, \`assets.directory: ./dist/cloudflare-pages\`).
 4. Click **Save and Deploy**.
 
 ## Phase 2 — Configure Contact & Build Form Notifications (Secrets Stay Out of Git)
-In Cloudflare Pages -> **Settings** -> **Environment variables** (set under both **Production** and **Preview**), add **one** of these free delivery options (all notify \`vanapalligowtham890@gmail.com\`):
+In Cloudflare Dashboard -> **Workers & Pages** -> **\`gowthamvanapalli\`** -> **Settings** -> **Variables and Secrets**, add **one** of these free delivery secrets (all notify \`vanapalligowtham890@gmail.com\`):
 
 - **Option A — Resend (Free: 3,000 emails/mo):**
   - \`RESEND_API_KEY\` = your Resend API key (from resend.com; verify \`gowthamvanapalli.in\` in Resend after DNS cutover, or test \`vanapalligowtham890@gmail.com\` immediately with \`onboarding@resend.dev\`).
@@ -71,11 +71,11 @@ In Cloudflare Pages -> **Settings** -> **Environment variables** (set under both
 
 *(Optional: you can also set \`NOTIFY_EMAIL\` if you ever want notifications sent elsewhere.)*
 
-Then go to **Deployments** -> **Retry deployment** so the new environment variables take effect, and test the \`*.pages.dev\` preview URL (check \`/\`, \`/work\`, \`/about\`, \`/blogs/founder\`, \`/case/samvad-ai\`, \`/sitemap.xml\`, and submit a test message on \`/contact\`).
+Then trigger a fresh deploy or retry the latest deployment so the secrets take effect, and test the \`*.workers.dev\` URL (check \`/\`, \`/work\`, \`/about\`, \`/blogs/founder\`, \`/case/samvad-ai\`, \`/sitemap.xml\`, and submit a test message on \`/contact\`).
 
 ## Phase 3 — Cut Over Custom Domain \`gowthamvanapalli.in\` (Zero Downtime)
-1. In Cloudflare Pages project -> **Custom domains** -> **Set up a custom domain** -> add \`gowthamvanapalli.in\` and \`www.gowthamvanapalli.in\`.
-2. In **Cloudflare DNS**, review imported DNS records — keep any existing \`MX\` and \`TXT\` records (for \`contact@gowthamvanapalli.in\` email routing / Hostinger email / Google Search Console verification TXT!) so email & GSC verification never break.
+1. First add \`gowthamvanapalli.in\` as a zone/domain in Cloudflare DNS (review imported DNS records — keep any existing \`MX\` and \`TXT\` records for \`contact@gowthamvanapalli.in\` email routing / Hostinger email / Google Search Console verification TXT!).
+2. In **Workers & Pages** -> **\`gowthamvanapalli\`** -> **Settings** -> **Domains & Routes** -> **Add** -> **Custom domain**, add \`gowthamvanapalli.in\` and \`www.gowthamvanapalli.in\`.
 3. Copy the two assigned Cloudflare nameservers (\`*.ns.cloudflare.com\`).
 4. In **Hostinger hPanel -> Domains -> \`gowthamvanapalli.in\` -> DNS / Nameservers -> Change Nameservers**, replace Hostinger's nameservers with the two Cloudflare nameservers and save.
 5. In **Cloudflare -> SSL/TLS**, set encryption mode to **Full (strict)**, and under **Edge Certificates** enable **Always Use HTTPS**.
@@ -90,4 +90,4 @@ Then go to **Deployments** -> **Retry deployment** so the new environment variab
 
 buildCloudflareOutput();
 writeGuide();
-console.log('Cloudflare Pages build output ready at dist/cloudflare-pages');
+console.log('Cloudflare build output ready at dist/cloudflare-pages');

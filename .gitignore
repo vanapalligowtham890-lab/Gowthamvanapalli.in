@@ -13,3 +13,6 @@ assets/voice/
 *.db
 *.log
 *.zip
+.wrangler/
+.dev.vars
+.dev.vars.*
