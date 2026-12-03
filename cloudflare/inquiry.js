@@ -80,7 +80,22 @@ async function deliverViaWebhook(env, inquiry, recipient) {
       ...(env.GMAIL_WEBHOOK_SECRET ? {secret: env.GMAIL_WEBHOOK_SECRET} : {})
     })
   });
-  return resp.ok;
+  if (!resp.ok) return false;
+  if (resp.url && resp.url.includes('accounts.google.com')) return false;
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  const isAppsScript = env.GMAIL_WEBHOOK_URL.includes('script.google.com');
+  if (ct.includes('text/html') || (isAppsScript && !ct.includes('json'))) {
+    return false;
+  }
+  if (ct.includes('json')) {
+    try {
+      const payload = await resp.json();
+      if (!payload || payload.error || payload.ok === false) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 async function deliverViaWeb3Forms(env, inquiry) {
