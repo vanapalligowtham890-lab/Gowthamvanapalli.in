@@ -1,5 +1,18 @@
 const DEFAULT_RECIPIENT = 'vanapalligowtham890@gmail.com';
 const MAX_BODY_BYTES = 16384;
+const MAX_INTERNSHIP_BODY_BYTES = 3500000;
+const MAX_CV_BYTES = 2 * 1024 * 1024;
+const ALLOWED_INTERNSHIP_TYPES = new Set([
+  'Frontend Development Intern',
+  'Backend Development Intern',
+  'Full-Stack Engineering Intern',
+  'AI & RAG Systems Intern'
+]);
+const ALLOWED_CV_MIMES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+]);
 
 function jsonReply(status, payload, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -19,13 +32,13 @@ function sanitizeHeaderName(value) {
   return String(value || '').replace(/[\r\n\x00-\x1f\x7f"<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-async function readLimitedJson(request) {
+async function readLimitedJson(request, maxBytes = MAX_BODY_BYTES) {
   const len = Number(request.headers.get('content-length') || 0);
-  if (Number.isFinite(len) && len > MAX_BODY_BYTES) {
+  if (Number.isFinite(len) && len > maxBytes) {
     return {error: jsonReply(413, {error: 'Message too large'})};
   }
   const buf = await request.arrayBuffer();
-  if (buf.byteLength > MAX_BODY_BYTES) {
+  if (buf.byteLength > maxBytes) {
     return {error: jsonReply(413, {error: 'Message too large'})};
   }
   try {
@@ -39,15 +52,59 @@ async function readLimitedJson(request) {
   }
 }
 
-async function deliverViaResend(env, inquiry, recipient) {
-  const from = env.RESEND_FROM || 'Gowtham Portfolio <onboarding@resend.dev>';
-  const subject = inquiry.kind === 'contact' ? 'New portfolio contact enquiry' : 'New portfolio project brief';
-  const text = [
+function subjectFor(inquiry) {
+  if (inquiry.kind === 'contact') return 'New portfolio contact enquiry';
+  if (inquiry.kind === 'internship') {
+    return `New Ishiva internship application — ${inquiry.internshipType || 'Student Intern'} (${inquiry.name})`;
+  }
+  return 'New portfolio project brief';
+}
+
+function textBodyFor(inquiry) {
+  if (inquiry.kind === 'internship') {
+    return [
+      'ISHIVA DIGITAL TECHNOLOGIES — INTERNSHIP APPLICATION (18+)',
+      '',
+      `Name: ${inquiry.name}`,
+      `Email: ${inquiry.email}`,
+      `City / College: ${inquiry.city || 'Not specified'}`,
+      `Phone / WhatsApp: ${inquiry.phone || 'Not specified'}`,
+      `Track: ${inquiry.internshipType}`,
+      `Age 18+ Confirmed: ${inquiry.age18Confirmed ? 'Yes' : 'No'}`,
+      `Portfolio / GitHub: ${inquiry.portfolioUrl || 'Not provided'}`,
+      `Frontend Skills: ${(inquiry.frontendSkills || []).join(', ')}`,
+      `Backend Skills: ${(inquiry.backendSkills || []).join(', ')}`,
+      `Attached CV: ${inquiry.cv ? `${inquiry.cv.filename} (${inquiry.cv.mimeType})` : 'None'}`,
+      `Received: ${inquiry.received}`,
+      '',
+      'About Applicant:',
+      inquiry.about,
+      '',
+      `Reference: ${inquiry.id}`
+    ].join('\n');
+  }
+  return [
     inquiry.kind === 'contact' ? 'CONTACT ENQUIRY' : 'BUILD WITH ME — PROJECT BRIEF',
     '', `Name: ${inquiry.name}`, `Email: ${inquiry.email}`,
     `Context: ${inquiry.context || 'Not specified'}`, `Received: ${inquiry.received}`,
     '', 'Message:', inquiry.message, '', `Reference: ${inquiry.id}`
   ].join('\n');
+}
+
+async function deliverViaResend(env, inquiry, recipient) {
+  const from = env.RESEND_FROM || 'Gowtham Portfolio <onboarding@resend.dev>';
+  const subject = subjectFor(inquiry);
+  const text = textBodyFor(inquiry);
+  const body = {
+    from,
+    to: [recipient],
+    reply_to: `${sanitizeHeaderName(inquiry.name) || 'Portfolio visitor'} <${inquiry.email}>`,
+    subject,
+    text
+  };
+  if (inquiry.cv && inquiry.cv.contentBase64 && inquiry.cv.filename) {
+    body.attachments = [{filename: inquiry.cv.filename, content: inquiry.cv.contentBase64}];
+  }
 
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -55,13 +112,7 @@ async function deliverViaResend(env, inquiry, recipient) {
       'Authorization': `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      from,
-      to: [recipient],
-      reply_to: `${sanitizeHeaderName(inquiry.name) || 'Portfolio visitor'} <${inquiry.email}>`,
-      subject,
-      text
-    })
+    body: JSON.stringify(body)
   });
   return resp.ok;
 }
@@ -118,6 +169,183 @@ async function deliverViaWeb3Forms(env, inquiry) {
   return resp.ok;
 }
 
+async function dispatchNotification(env, inquiry) {
+  const recipient = env.NOTIFY_EMAIL || DEFAULT_RECIPIENT;
+  let delivered = false;
+  try {
+    if (env.RESEND_API_KEY) {
+      delivered = await deliverViaResend(env, inquiry, recipient);
+    } else if (env.GMAIL_WEBHOOK_URL) {
+      delivered = await deliverViaWebhook(env, inquiry, recipient);
+    } else if (env.WEB3FORMS_ACCESS_KEY && inquiry.kind !== 'internship') {
+      delivered = await deliverViaWeb3Forms(env, inquiry);
+    }
+  } catch {
+    delivered = false;
+  }
+  return delivered;
+}
+
+function cleanSkillList(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 10) return null;
+  const out = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') return null;
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.length > 60 || /[\x00-\x1f\x7f]/.test(trimmed)) return null;
+    if (!out.includes(trimmed)) out.push(trimmed);
+  }
+  return out.length > 0 ? out : null;
+}
+
+function hasValidDocSignature(bytes, ext) {
+  if (ext === '.pdf') {
+    const head = String.fromCharCode(...bytes.subarray(0, 16));
+    return head.includes('%PDF-');
+  }
+  if (ext === '.docx') {
+    return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+  if (ext === '.doc') {
+    const isOle2 = bytes.length >= 4 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;
+    const isRtf = bytes.length >= 5 && String.fromCharCode(...bytes.subarray(0, 5)) === '{\\rtf';
+    return isOle2 || isRtf;
+  }
+  return false;
+}
+
+function validateCvPayload(cv) {
+  if (!cv || typeof cv !== 'object' || Array.isArray(cv)) return null;
+  const rawName = typeof cv.filename === 'string' ? cv.filename.trim() : '';
+  const safeName = rawName.split(/[/\\]/).pop() || '';
+  const match = safeName.match(/^[a-zA-Z0-9._ -]{1,120}(\.(pdf|doc|docx))$/i);
+  if (!match || safeName.includes('..')) return null;
+  const ext = match[1].toLowerCase();
+  const mimeType = typeof cv.mimeType === 'string' ? cv.mimeType.trim().toLowerCase() : '';
+  if (!ALLOWED_CV_MIMES.has(mimeType)) return null;
+  const b64 = typeof cv.contentBase64 === 'string' ? cv.contentBase64.replace(/\s+/g, '') : '';
+  if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return null;
+  let bytes;
+  try {
+    const bin = atob(b64);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } catch {
+    return null;
+  }
+  if (bytes.length === 0 || bytes.length > MAX_CV_BYTES || !hasValidDocSignature(bytes, ext)) {
+    return null;
+  }
+  return {filename: safeName, mimeType, contentBase64: b64};
+}
+
+export async function handleInternship(context) {
+  const {request, env} = context;
+  if (request.method !== 'POST') {
+    return jsonReply(405, {error: 'Method not allowed'}, {Allow: 'POST'});
+  }
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.startsWith('application/json')) {
+    return jsonReply(415, {error: 'JSON required'});
+  }
+
+  const parsed = await readLimitedJson(request, MAX_INTERNSHIP_BODY_BYTES);
+  if (parsed.error) return parsed.error;
+  const input = parsed.input;
+
+  if ((typeof input.company === 'string' && input.company.trim() !== '') ||
+      (typeof input.website === 'string' && input.website.trim() !== '')) {
+    return jsonReply(422, {error: 'Invalid form fields'});
+  }
+
+  const field = (key) => (typeof input[key] === 'string' ? input[key].trim() : '');
+  const name = field('name');
+  const email = field('email');
+  const city = field('city');
+  const phone = field('phone');
+  const internshipType = field('internshipType');
+  const portfolioUrl = field('portfolioUrl');
+  const about = field('about');
+  const frontendSkills = cleanSkillList(input.frontendSkills);
+  const backendSkills = cleanSkillList(input.backendSkills);
+  const cv = validateCvPayload(input.cv);
+
+  if (
+    !name || name.length < 2 || name.length > 120 || /[\x00-\x1f\x7f]/.test(name) ||
+    !email || email.length > 254 || /[\x00-\x1f\x7f]/.test(email) || !/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]{2,}$/.test(email) ||
+    city.length > 120 || /[\x00-\x1f\x7f]/.test(city) ||
+    phone.length > 30 || /[\x00-\x1f\x7f]/.test(phone) ||
+    portfolioUrl.length > 254 || /[\x00-\x1f\x7f]/.test(portfolioUrl) ||
+    !ALLOWED_INTERNSHIP_TYPES.has(internshipType) ||
+    input.age18Confirmed !== true ||
+    !frontendSkills || !backendSkills ||
+    about.length < 20 || about.length > 5000 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(about)
+  ) {
+    return jsonReply(422, {error: 'Please complete all required fields: age 18+, track, 1+ frontend & 1+ backend skill, and About you.'});
+  }
+  if (!cv) {
+    return jsonReply(422, {error: 'Please attach a valid CV / Resume file (.pdf, .doc, or .docx up to 2 MB).'});
+  }
+
+  const id = crypto.randomUUID();
+  const received = new Date().toISOString();
+  const inquiry = {
+    id,
+    kind: 'internship',
+    name,
+    email,
+    city,
+    phone,
+    internshipType,
+    portfolioUrl,
+    frontendSkills,
+    backendSkills,
+    about,
+    age18Confirmed: true,
+    cv,
+    message: textBodyFor({
+      kind: 'internship',
+      id,
+      name,
+      email,
+      city,
+      phone,
+      internshipType,
+      portfolioUrl,
+      frontendSkills,
+      backendSkills,
+      about,
+      age18Confirmed: true,
+      cv,
+      received
+    }),
+    context: internshipType,
+    received
+  };
+
+  let savedToDb = false;
+  if (env.INQUIRIES_DB) {
+    try {
+      await env.INQUIRIES_DB.prepare(
+        'INSERT INTO inquiries (id, kind, name, email, message, context, received) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).bind(inquiry.id, inquiry.kind, inquiry.name, inquiry.email, inquiry.message, inquiry.context, inquiry.received).run();
+      savedToDb = true;
+    } catch {}
+  }
+
+  const delivered = await dispatchNotification(env, inquiry);
+  if (!delivered && !savedToDb) {
+    return jsonReply(503, {
+      error: 'Application delivery is not configured yet. Please email contact@gowthamvanapalli.in with your CV directly.'
+    });
+  }
+
+  return jsonReply(201, {
+    id: inquiry.id,
+    delivery: delivered ? 'sent' : 'queued'
+  });
+}
+
 export async function handleInquiry(context, kind) {
   const {request, env} = context;
   if (request.method !== 'POST') {
@@ -172,20 +400,7 @@ export async function handleInquiry(context, kind) {
     } catch {}
   }
 
-  const recipient = env.NOTIFY_EMAIL || DEFAULT_RECIPIENT;
-  let delivered = false;
-  try {
-    if (env.RESEND_API_KEY) {
-      delivered = await deliverViaResend(env, inquiry, recipient);
-    } else if (env.GMAIL_WEBHOOK_URL) {
-      delivered = await deliverViaWebhook(env, inquiry, recipient);
-    } else if (env.WEB3FORMS_ACCESS_KEY) {
-      delivered = await deliverViaWeb3Forms(env, inquiry);
-    }
-  } catch {
-    delivered = false;
-  }
-
+  const delivered = await dispatchNotification(env, inquiry);
   if (!delivered && !savedToDb) {
     return jsonReply(503, {
       error: 'Notification service is not configured yet. Please email contact@gowthamvanapalli.in directly.'

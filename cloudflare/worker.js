@@ -1,4 +1,4 @@
-import {handleInquiry} from './inquiry.js';
+import {handleInquiry, handleInternship} from './inquiry.js';
 
 const BLOG_FILES = new Map([
   ['founder', '/blog-founder.html'],
@@ -91,6 +91,12 @@ export default {
       if (url.pathname === '/api/build-request') {
         const response = await handleInquiry({request, env}, 'build');
         logEvent('info', {event: 'api_inquiry', kind: 'build', method: request.method, status: response.status});
+        return response;
+      }
+
+      if (url.pathname === '/api/internship') {
+        const response = await handleInternship({request, env});
+        logEvent('info', {event: 'api_inquiry', kind: 'internship', method: request.method, status: response.status});
         return response;
       }
 

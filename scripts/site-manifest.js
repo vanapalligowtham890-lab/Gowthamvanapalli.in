@@ -38,6 +38,7 @@ const PUBLIC_FILES = [
   'studio.js',
   'boot.js',
   'ishiva-redirect.js',
+  'internships.js',
   'favicon.svg',
   'ishiva-digital-technologies.html',
   'blogs.html',

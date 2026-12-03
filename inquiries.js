@@ -107,8 +107,53 @@ function createSqliteStore(folder) {
   };
 }
 
+const ALLOWED_INTERNSHIP_TYPES = new Set([
+  'Frontend Development Intern',
+  'Backend Development Intern',
+  'Full-Stack Engineering Intern',
+  'AI & RAG Systems Intern'
+]);
+const ALLOWED_CV_MIMES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+]);
+
+function cleanSkillList(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 10) return null;
+  const out = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') return null;
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.length > 60 || /[\x00-\x1f\x7f]/.test(trimmed)) return null;
+    if (!out.includes(trimmed)) out.push(trimmed);
+  }
+  return out.length > 0 ? out : null;
+}
+
+function validateNodeCv(cv) {
+  if (!cv || typeof cv !== 'object' || Array.isArray(cv)) return null;
+  const rawName = typeof cv.filename === 'string' ? cv.filename.trim() : '';
+  const safeName = rawName.split(/[/\\]/).pop() || '';
+  const match = safeName.match(/^[a-zA-Z0-9._ -]{1,120}(\.(pdf|doc|docx))$/i);
+  if (!match || safeName.includes('..')) return null;
+  const ext = match[1].toLowerCase();
+  const mimeType = typeof cv.mimeType === 'string' ? cv.mimeType.trim().toLowerCase() : '';
+  if (!ALLOWED_CV_MIMES.has(mimeType)) return null;
+  const b64 = typeof cv.contentBase64 === 'string' ? cv.contentBase64.replace(/\s+/g, '') : '';
+  if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return null;
+  const buf = Buffer.from(b64, 'base64');
+  if (buf.length === 0 || buf.length > 2 * 1024 * 1024) return null;
+  const okPdf = ext === '.pdf' && buf.subarray(0, 16).toString('latin1').includes('%PDF-');
+  const okDocx = ext === '.docx' && buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  const okDoc = ext === '.doc' && ((buf.length >= 4 && buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0) || buf.subarray(0, 5).toString('latin1') === '{\\rtf');
+  if (!okPdf && !okDocx && !okDoc) return null;
+  return {filename: safeName, mimeType, contentBase64: b64};
+}
+
 function createInbox({folder, notify, clock = Date.now, rateLimitMax = 5, rateLimitWindowMs = 600000}) {
   let store, flushing = false;
+  const pendingAttachments = new Map();
   const checkLimit = createRateLimiter({windowMs: rateLimitWindowMs, max: rateLimitMax, clock});
 
   function getStore() {
@@ -126,7 +171,11 @@ function createInbox({folder, notify, clock = Date.now, rateLimitMax = 5, rateLi
       const pending = backend.pendingBatch(clock());
       for (const inquiry of pending) {
         try {
-          if (!await notify(inquiry)) break;
+          const payload = pendingAttachments.has(inquiry.id)
+            ? {...inquiry, cv: pendingAttachments.get(inquiry.id)}
+            : inquiry;
+          if (!await notify(payload)) break;
+          pendingAttachments.delete(inquiry.id);
           backend.markSent(inquiry.id, clock());
         } catch (error) {
           const delay = Math.min(3600000, 60000 * 2 ** Math.min(inquiry.attempts, 6));
@@ -153,11 +202,12 @@ function createInbox({folder, notify, clock = Date.now, rateLimitMax = 5, rateLi
       return reply(429, {error: 'Too many submissions. Please try again later.'}, {'Retry-After': String(rate.retryAfter)});
     }
     if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) return reply(415, {error: 'JSON required'});
+    const maxBytes = kind === 'internship' ? 3500000 : 16384;
     try {
       const chunks = []; let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 16384) return reply(413, {error: 'Message too large'});
+        if (size > maxBytes) return reply(413, {error: 'Message too large'});
         chunks.push(chunk);
       }
       let input;
@@ -166,6 +216,58 @@ function createInbox({folder, notify, clock = Date.now, rateLimitMax = 5, rateLi
       if (typeof input.company === 'string' && input.company.trim() !== '') return reply(422, {error: 'Invalid form fields'});
       if (typeof input.website === 'string' && input.website.trim() !== '') return reply(422, {error: 'Invalid form fields'});
       const field = key => typeof input[key] === 'string' ? input[key].trim() : '';
+      const id = randomUUID();
+      const received = new Date(clock()).toISOString();
+
+      if (kind === 'internship') {
+        const name = field('name'), email = field('email'), city = field('city'), phone = field('phone');
+        const internshipType = field('internshipType'), portfolioUrl = field('portfolioUrl'), about = field('about');
+        const frontendSkills = cleanSkillList(input.frontendSkills);
+        const backendSkills = cleanSkillList(input.backendSkills);
+        const cv = validateNodeCv(input.cv);
+        if (
+          !name || name.length < 2 || name.length > 120 || /[\x00-\x1f\x7f]/.test(name) ||
+          !email || email.length > 254 || /[\x00-\x1f\x7f]/.test(email) || !/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]{2,}$/.test(email) ||
+          city.length > 120 || /[\x00-\x1f\x7f]/.test(city) ||
+          phone.length > 30 || /[\x00-\x1f\x7f]/.test(phone) ||
+          portfolioUrl.length > 254 || /[\x00-\x1f\x7f]/.test(portfolioUrl) ||
+          !ALLOWED_INTERNSHIP_TYPES.has(internshipType) ||
+          input.age18Confirmed !== true ||
+          !frontendSkills || !backendSkills ||
+          about.length < 20 || about.length > 5000 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(about)
+        ) {
+          return reply(422, {error: 'Please complete all required fields: age 18+, track, 1+ frontend & 1+ backend skill, and About you.'});
+        }
+        if (!cv) {
+          return reply(422, {error: 'Please attach a valid CV / Resume file (.pdf, .doc, or .docx up to 2 MB).'});
+        }
+        const message = [
+          'ISHIVA DIGITAL TECHNOLOGIES — INTERNSHIP APPLICATION (18+)',
+          '',
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `City / College: ${city || 'Not specified'}`,
+          `Phone / WhatsApp: ${phone || 'Not specified'}`,
+          `Track: ${internshipType}`,
+          'Age 18+ Confirmed: Yes',
+          `Portfolio / GitHub: ${portfolioUrl || 'Not provided'}`,
+          `Frontend Skills: ${frontendSkills.join(', ')}`,
+          `Backend Skills: ${backendSkills.join(', ')}`,
+          `Attached CV: ${cv.filename} (${cv.mimeType})`,
+          `Received: ${received}`,
+          '',
+          'About Applicant:',
+          about,
+          '',
+          `Reference: ${id}`
+        ].join('\n');
+        pendingAttachments.set(id, cv);
+        getStore().saveSubmission({id, kind, name, email, message, context: internshipType, received});
+        reply(201, {id, delivery: 'queued'});
+        void flush().catch(() => {});
+        return;
+      }
+
       const name = field('name'), email = field(kind === 'contact' ? 'email' : 'contact');
       const message = field(kind === 'contact' ? 'message' : 'idea'), context = field('context');
       if (
@@ -176,8 +278,7 @@ function createInbox({folder, notify, clock = Date.now, rateLimitMax = 5, rateLi
       ) {
         return reply(422, {error: 'Please check your name, email and message fields.'});
       }
-      const id = randomUUID();
-      getStore().saveSubmission({id, kind, name, email, message, context, received: new Date(clock()).toISOString()});
+      getStore().saveSubmission({id, kind, name, email, message, context, received});
       reply(201, {id, delivery: 'queued'});
       void flush().catch(() => {});
     } catch { reply(500, {error: 'Could not save the submission'}); }

@@ -33,12 +33,34 @@ const PROJECTS = {
   },
   "ira-ai": {
     "title": "IRA AI",
-    "label": "Independent project",
-    "intro": "IRA AI is a project in Gowtham Vanapalli’s portfolio.",
+    "label": "RAG AI Chatbot & Learning Assistant",
+    "intro": "IRA AI is a RAG-powered AI chatbot and API-driven study companion built for both kids and adults—combining playful cartoon-style voice learning for children with playful math and science sessions for adults.",
     "cover": "assets/logos/ira-ai-original.svg",
     "brandKind": "ira",
     "brandName": "ira",
     "alt": "IRA AI original logo",
+    "question": "How IRA AI adapts for kids and adults",
+    "story": [
+      "IRA AI pairs Retrieval-Augmented Generation (RAG) with real-time API integrations so chat responses stay grounded in verified study notes, lesson modules, and structured knowledge.",
+      "Its dedicated Learning Mode adapts to who is studying. For kids, IRA AI interacts through a lively cartoon-style voice and playful storytelling exercises that make curiosity feel like play. For teens and adults, it shifts into playful math and playful science problem-solving with step-by-step explanations and interactive Q&A."
+    ],
+    "stack": "RAG Pipeline, REST APIs, Cartoon Voice Interaction, LLM Reasoning",
+    "metrics": [
+      [
+        "01",
+        "Retrieve RAG context"
+      ],
+      [
+        "02",
+        "Adapt kid or adult mode"
+      ],
+      [
+        "03",
+        "Learn through play"
+      ]
+    ],
+    "workflowTitle": "Inside the RAG & Learning Mode flow.",
+    "workflowIntro": "Every question passes through retrieval grounding before switching voice tone, difficulty, and playful examples.",
     "source": "https://github.com/chittlusai/ira-ai-"
   },
   "agent-prayath": {
@@ -185,7 +207,8 @@ const PROJECTS = {
   }
 };
 const dashboardNotes = {
-  'ishiva': ["Explore website and application development, brand and interface design, search and content, digital marketing, and workflow automation. Identify the support that fits your business and audience.","Browse the portfolio and template catalog for a visual direction. A template can provide a starting point; a custom build begins with your content, features and the tasks your visitors need to complete.","Share your goals, existing website or references, and preferred timeline. Use the enquiry to discuss scope, deliverables and the next steps with Ishiva before work begins."],
+  'ishiva': ["Explore website and application development, brand and interface design, search and content, digital marketing, and workflow automation in Kakinada, Andhra Pradesh.","Browse the portfolio and template catalog for a visual direction. Students 18+ can also apply for structured frontend, backend, full-stack, and AI internships.","Share your goals, existing website or references, and preferred timeline. Use the enquiry to discuss scope, deliverables and the next steps with Ishiva before work begins."],
+  'ira-ai': ['Retrieve accurate syllabus and reference context using RAG and API lookups.', 'Engage children using cartoon-style voice responses and playful learning prompts.', 'Help adults master concepts through playful math and playful science challenges.'],
   'agent-prayath': ['Enter text or select a region of the screen.', 'Choose a target language and generate a draft with the configured model.', 'Inspect the code and request suggested test cases or viva notes.'],
   'samvad-ai': ['Transcribe the caller’s question.', 'Resolve the question against admissions information.', 'Return speech or hand the call to a counsellor.'],
   'bhasha-setu': ['Capture an utterance.', 'Translate into the target language.', 'Return the translated turn to the listener.'],

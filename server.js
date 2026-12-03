@@ -33,7 +33,8 @@ const ROOT_PUBLIC_FILES = new Set([
   'construction.js',
   'studio.js',
   'boot.js',
-  'ishiva-redirect.js'
+  'ishiva-redirect.js',
+  'internships.js'
 ]);
 
 const FONT_EXTS = new Set(['.woff2', '.woff', '.ttf']);
@@ -68,7 +69,7 @@ const server = http.createServer(async (req, res) => {
     const rawUrl = (req.url || '/').split('?')[0];
     if (searchPages(req, res)) return;
 
-    if (['/api/contact', '/api/build-request'].includes(rawUrl)) {
+    if (['/api/contact', '/api/build-request', '/api/internship'].includes(rawUrl)) {
       if (req.method !== 'POST') {
         res.writeHead(405, {
           ...securityHeaders(req),
@@ -79,7 +80,8 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({error: 'Method not allowed'}));
         return;
       }
-      return await receiveInquiry(req, res, rawUrl === '/api/contact' ? 'contact' : 'build');
+      const kind = rawUrl === '/api/contact' ? 'contact' : rawUrl === '/api/internship' ? 'internship' : 'build';
+      return await receiveInquiry(req, res, kind);
     }
 
     if (!['GET', 'HEAD'].includes(req.method)) {

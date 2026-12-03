@@ -28,21 +28,37 @@ function configuration() {
 }
 
 function messageFor(inquiry, user) {
-  return {
+  const isInternship = inquiry.kind === 'internship';
+  const subject = isInternship
+    ? `New Ishiva internship application — ${inquiry.context || 'Student Intern'} (${inquiry.name})`
+    : inquiry.kind === 'contact'
+      ? 'New portfolio contact enquiry'
+      : 'New portfolio project brief';
+  const msg = {
     from: {name: 'Gowtham Portfolio', address: user},
     to: RECIPIENT,
     replyTo: {name: sanitizeHeaderName(inquiry.name) || 'Portfolio visitor', address: inquiry.email},
-    subject: inquiry.kind === 'contact' ? 'New portfolio contact enquiry' : 'New portfolio project brief',
+    subject,
     messageId: `<${inquiry.id}@gowthamvanapalli.in>`,
-    text: [
-      inquiry.kind === 'contact' ? 'CONTACT ENQUIRY' : 'BUILD WITH ME — PROJECT BRIEF',
-      '', `Name: ${inquiry.name}`, `Email: ${inquiry.email}`,
-      `Context: ${inquiry.context || 'Not specified'}`, `Received: ${inquiry.received}`,
-      '', 'Message:', inquiry.message, '', `Reference: ${inquiry.id}`
-    ].join('\n'),
+    text: isInternship
+      ? inquiry.message
+      : [
+          inquiry.kind === 'contact' ? 'CONTACT ENQUIRY' : 'BUILD WITH ME — PROJECT BRIEF',
+          '', `Name: ${inquiry.name}`, `Email: ${inquiry.email}`,
+          `Context: ${inquiry.context || 'Not specified'}`, `Received: ${inquiry.received}`,
+          '', 'Message:', inquiry.message, '', `Reference: ${inquiry.id}`
+        ].join('\n'),
     disableFileAccess: true,
     disableUrlAccess: true
   };
+  if (isInternship && inquiry.cv && inquiry.cv.contentBase64 && inquiry.cv.filename) {
+    msg.attachments = [{
+      filename: inquiry.cv.filename,
+      content: Buffer.from(inquiry.cv.contentBase64, 'base64'),
+      contentType: inquiry.cv.mimeType || 'application/pdf'
+    }];
+  }
+  return msg;
 }
 
 async function sendInquiry(inquiry) {
